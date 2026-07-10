@@ -1,57 +1,62 @@
-# React + TypeScript + Vite
+# LOOK-FOWARD
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+重逢蒸馏器 - 让思念有处安放
 
-Currently, two official plugins are available:
+## 项目简介
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+这是一个基于React + TypeScript + Vite构建的Web应用，用于创建已故亲友的数字分身，通过分析过往对话记录，提取记忆碎片与语言DNA，生成能模仿逝者语气的AI对话。
 
-## Expanding the ESLint configuration
+## 功能特点
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- 🎭 创建逝者的数字分身
+- 📝 导入聊天记录、信件、照片等材料
+- 💬 AI回忆引导，帮助用户回忆重要事件
+- 💝 情感画像分析
+- 🎨 简约高级的UI设计
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## 技术栈
+
+- React 18 + TypeScript
+- Vite 6
+- Tailwind CSS 3
+- Zustand (状态管理)
+- Express.js (后端API)
+
+## 本地运行
+
+```bash
+# 双击运行
+start.bat
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+访问: http://localhost:3001
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 部署
 
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+### 一键部署到Render (免费)
+
+```bash
+deploy-oneclick.bat
 ```
+
+### Docker部署
+
+```bash
+docker-compose up -d
+```
+
+## 目录结构
+
+```
+src/
+├── api/          # 后端API服务
+├── components/   # UI组件
+├── pages/        # 页面组件
+├── store/        # 状态管理
+├── hooks/        # 自定义hooks
+└── lib/          # 工具函数
+```
+
+## 许可证
+
+MIT License
