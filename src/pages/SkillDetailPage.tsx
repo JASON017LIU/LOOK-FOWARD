@@ -36,17 +36,11 @@ export default function SkillDetailPage() {
     setIsTyping(true);
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          skillId: currentSkill.id,
-          message,
-        }),
-      });
-
-      const data = await response.json();
-      setChatHistory((prev) => [...prev, { role: 'assistant', content: data.response }]);
+      // Client-side chat engine — no server needed
+      await new Promise(resolve => setTimeout(resolve, 600 + Math.random() * 1000));
+      const { generateResponse } = await import('@/lib/chatEngine');
+      const response = generateResponse(currentSkill, message);
+      setChatHistory((prev) => [...prev, { role: 'assistant', content: response }]);
     } catch (err) {
       console.error('Chat error:', err);
       setChatHistory((prev) => [...prev, { role: 'assistant', content: `${currentSkill.name}：网络有点波动，我收到了你的心意。` }]);

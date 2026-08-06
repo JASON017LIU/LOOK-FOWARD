@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "check": "tsc -b --noEmit",
-    "server": "tsx src/api/server.ts"
+    "server": "tsx src/api/server.ts",
+    "deploy": "vite build && git add docs/ && git commit -m \"deploy\" && git push"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

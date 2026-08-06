@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { localDb } from '@/lib/localDb';
 
 export interface Skill {
   id: string;
@@ -39,7 +40,7 @@ interface SkillStore {
   currentSkill: Skill | null;
   isLoading: boolean;
   error: string | null;
-  
+
   fetchSkills: () => Promise<void>;
   fetchSkillById: (id: string) => Promise<void>;
   createSkill: (data: CreateSkillData) => Promise<Skill>;
@@ -57,9 +58,7 @@ export const useSkillStore = create<SkillStore>((set) => ({
   fetchSkills: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch('/api/skills');
-      if (!response.ok) throw new Error('Failed to fetch skills');
-      const data = await response.json();
+      const data = await localDb.getSkills();
       set({ skills: data, isLoading: false });
     } catch (err) {
       set({ error: err instanceof Error ? err.message : 'Unknown error', isLoading: false });
@@ -69,9 +68,8 @@ export const useSkillStore = create<SkillStore>((set) => ({
   fetchSkillById: async (id: string) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`/api/skills/${id}`);
-      if (!response.ok) throw new Error('Failed to fetch skill');
-      const data = await response.json();
+      const data = await localDb.getSkillById(id);
+      if (!data) throw new Error('Skill not found');
       set({ currentSkill: data, isLoading: false });
     } catch (err) {
       set({ error: err instanceof Error ? err.message : 'Unknown error', isLoading: false });
@@ -81,16 +79,9 @@ export const useSkillStore = create<SkillStore>((set) => ({
   createSkill: async (data: CreateSkillData) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch('/api/skills', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to create skill');
-      const result = await response.json();
-      
+      const result = await localDb.createSkill(data);
       set((state) => ({
-        skills: [...state.skills, result],
+        skills: [result, ...state.skills],
         isLoading: false,
       }));
       return result;
@@ -103,14 +94,7 @@ export const useSkillStore = create<SkillStore>((set) => ({
   updateSkill: async (id: string, data: Partial<Skill> & Record<string, unknown>) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`/api/skills/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to update skill');
-      const result = await response.json();
-      
+      const result = await localDb.updateSkill(id, data);
       set((state) => ({
         skills: state.skills.map((s) => (s.id === id ? result : s)),
         currentSkill: state.currentSkill?.id === id ? result : state.currentSkill,
@@ -125,11 +109,7 @@ export const useSkillStore = create<SkillStore>((set) => ({
   deleteSkill: async (id: string) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`/api/skills/${id}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) throw new Error('Failed to delete skill');
-      
+      await localDb.deleteSkill(id);
       set((state) => ({
         skills: state.skills.filter((s) => s.id !== id),
         currentSkill: state.currentSkill?.id === id ? null : state.currentSkill,

@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react'
 import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
+  base: './',  // Relative paths — works on GitHub Pages, custom domains, and local
   build: {
+    outDir: 'docs',  // GitHub Pages can serve from /docs folder on main branch
     sourcemap: 'hidden',
   },
   plugins: [
@@ -16,12 +18,4 @@ export default defineConfig({
     }),
     tsconfigPaths()
   ],
-  server: {
-    proxy: {
-      '/api': {
-        target: process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001',
-        changeOrigin: true,
-      },
-    },
-  },
 })
