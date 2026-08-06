@@ -43,7 +43,7 @@ interface SkillStore {
   fetchSkills: () => Promise<void>;
   fetchSkillById: (id: string) => Promise<void>;
   createSkill: (data: CreateSkillData) => Promise<Skill>;
-  updateSkill: (id: string, data: Partial<Skill>) => Promise<void>;
+  updateSkill: (id: string, data: Partial<Skill> & Record<string, unknown>) => Promise<void>;
   deleteSkill: (id: string) => Promise<void>;
   clearError: () => void;
 }
@@ -100,7 +100,7 @@ export const useSkillStore = create<SkillStore>((set) => ({
     }
   },
 
-  updateSkill: async (id: string, data: Partial<Skill>) => {
+  updateSkill: async (id: string, data: Partial<Skill> & Record<string, unknown>) => {
     set({ isLoading: true, error: null });
     try {
       const response = await fetch(`/api/skills/${id}`, {

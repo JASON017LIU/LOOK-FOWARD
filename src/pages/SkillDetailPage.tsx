@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Heart, ArrowLeft, Trash2, Send, User, Briefcase, Calendar, Smile, MessageCircle } from 'lucide-react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Heart, ArrowLeft, Trash2, Send, User, Briefcase, Calendar, Smile, MessageCircle, Edit3 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useSkillStore } from '@/store/skillStore';
+import { useTranslation } from 'react-i18next';
 
 export default function SkillDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -13,6 +14,7 @@ export default function SkillDetailPage() {
   const [isTyping, setIsTyping] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (id) {
@@ -55,7 +57,7 @@ export default function SkillDetailPage() {
 
   const handleDelete = async () => {
     if (!id || !currentSkill) return;
-    if (confirm(`确定要删除与${currentSkill.name}的重逢吗？`)) {
+    if (confirm(t('detail.deleteConfirm', { name: currentSkill.name }))) {
       await deleteSkill(id);
       navigate('/skills');
     }
@@ -93,12 +95,12 @@ export default function SkillDetailPage() {
               <div className="w-24 h-24 rounded-full bg-[#1a1a1a]/30 border border-[#2a2a2a] flex items-center justify-center mx-auto mb-8">
                 <Heart className="w-12 h-12 text-[#3a3a3a]" />
               </div>
-              <p className="text-[#f5f5f0]/50 mb-8 text-lg">{error || '重逢不存在'}</p>
+              <p className="text-[#f5f5f0]/50 mb-8 text-lg">{error || t('detail.notExist')}</p>
               <button 
                 onClick={() => navigate('/skills')} 
                 className="px-10 py-4 border border-[#c9a962] text-[#c9a962] hover:bg-[#c9a962] hover:text-[#0d0d0d] transition-all duration-500 tracking-wider"
               >
-                返回列表
+                {t('detail.backToList')}
               </button>
             </div>
           </div>
@@ -120,15 +122,24 @@ export default function SkillDetailPage() {
                 className="group flex items-center gap-3 text-[#f5f5f0]/40 hover:text-[#c9a962] transition-all duration-500"
               >
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-500" />
-                <span className="text-sm tracking-wider">返回</span>
+                <span className="text-sm tracking-wider">{t('detail.back')}</span>
               </button>
-              <button 
-                onClick={handleDelete} 
-                className="text-[#f5f5f0]/15 hover:text-red-400 text-sm flex items-center gap-2 transition-all duration-500"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span className="tracking-wider">删除</span>
-              </button>
+              <div className="flex items-center gap-4">
+                <Link 
+                  to={`/skills/${currentSkill.id}/edit`} 
+                  className="text-[#f5f5f0]/30 hover:text-[#c9a962] text-sm flex items-center gap-2 transition-all duration-500"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  <span className="tracking-wider">{t('skills.edit')}</span>
+                </Link>
+                <button 
+                  onClick={handleDelete} 
+                  className="text-[#f5f5f0]/15 hover:text-red-400 text-sm flex items-center gap-2 transition-all duration-500"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span className="tracking-wider">{t('detail.delete')}</span>
+                </button>
+              </div>
             </div>
 
             <div className="mb-16">
@@ -154,7 +165,7 @@ export default function SkillDetailPage() {
                     )}
                     <span className="text-[#f5f5f0]/40 flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
-                      <span className="tracking-wider">{formatDate(currentSkill.createdAt)} 创建</span>
+                      <span className="tracking-wider">{formatDate(currentSkill.createdAt)} {t('detail.created')}</span>
                     </span>
                   </div>
                 </div>
@@ -164,28 +175,28 @@ export default function SkillDetailPage() {
                 {currentSkill.profession && (
                   <div className="bg-[#1a1a1a]/20 border border-[#2a2a2a]/50 p-5 transition-all duration-500 hover:border-[#c9a962]/20">
                     <Briefcase className="w-5 h-5 text-[#c9a962]/30 mb-3" />
-                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">职业</p>
+                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">{t('detail.profession')}</p>
                     <p className="text-[#f5f5f0]/80 text-sm">{currentSkill.profession}</p>
                   </div>
                 )}
                 {currentSkill.personality && (
                   <div className="bg-[#1a1a1a]/20 border border-[#2a2a2a]/50 p-5 transition-all duration-500 hover:border-[#c9a962]/20">
                     <Smile className="w-5 h-5 text-[#c9a962]/30 mb-3" />
-                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">性格</p>
+                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">{t('detail.personality')}</p>
                     <p className="text-[#f5f5f0]/80 text-sm">{currentSkill.personality}</p>
                   </div>
                 )}
                 {currentSkill.birthDate && (
                   <div className="bg-[#1a1a1a]/20 border border-[#2a2a2a]/50 p-5 transition-all duration-500 hover:border-[#c9a962]/20">
                     <Calendar className="w-5 h-5 text-[#c9a962]/30 mb-3" />
-                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">生辰</p>
+                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">{t('detail.birthDate')}</p>
                     <p className="text-[#f5f5f0]/80 text-sm">{formatDate(currentSkill.birthDate)}</p>
                   </div>
                 )}
                 {currentSkill.deathDate && (
                   <div className="bg-[#1a1a1a]/20 border border-[#2a2a2a]/50 p-5 transition-all duration-500 hover:border-[#c9a962]/20">
                     <Calendar className="w-5 h-5 text-[#c9a962]/30 mb-3" />
-                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">忌日</p>
+                    <p className="text-[#f5f5f0]/20 text-xs tracking-wider mb-2">{t('detail.deathDate')}</p>
                     <p className="text-[#f5f5f0]/80 text-sm">{formatDate(currentSkill.deathDate)}</p>
                   </div>
                 )}
@@ -195,13 +206,13 @@ export default function SkillDetailPage() {
                 <div className="grid md:grid-cols-2 gap-6">
                   {currentSkill.basicInfo && (
                     <div className="bg-[#1a1a1a]/10 border border-[#2a2a2a]/30 p-6">
-                      <h3 className="text-[#c9a962] text-xs tracking-[0.3em] uppercase mb-4">基本信息</h3>
+                      <h3 className="text-[#c9a962] text-xs tracking-[0.3em] uppercase mb-4">{t('detail.basicInfo')}</h3>
                       <p className="text-[#f5f5f0]/60 text-sm leading-relaxed">{currentSkill.basicInfo}</p>
                     </div>
                   )}
                   {currentSkill.emotionProfile && (
                     <div className="bg-[#1a1a1a]/10 border border-[#2a2a2a]/30 p-6">
-                      <h3 className="text-[#c9a962] text-xs tracking-[0.3em] uppercase mb-4">情感画像</h3>
+                      <h3 className="text-[#c9a962] text-xs tracking-[0.3em] uppercase mb-4">{t('detail.emotionProfile')}</h3>
                       <p className="text-[#f5f5f0]/60 text-sm leading-relaxed">{currentSkill.emotionProfile}</p>
                     </div>
                   )}
@@ -218,7 +229,7 @@ export default function SkillDetailPage() {
                   <h2 className="font-serif text-xl text-[#f5f5f0]">{currentSkill.name}</h2>
                   <p className="text-[#f5f5f0]/25 text-xs flex items-center gap-1.5">
                     <span className="w-2 h-2 bg-[#c9a962] rounded-full animate-pulse" />
-                    <span className="tracking-wider">与你对话中</span>
+                    <span className="tracking-wider">{t('detail.chatting')}</span>
                   </p>
                 </div>
               </div>
@@ -232,8 +243,8 @@ export default function SkillDetailPage() {
                     <div className="w-24 h-24 rounded-full bg-[#1a1a1a]/30 border border-[#2a2a2a]/30 flex items-center justify-center mx-auto mb-8">
                       <MessageCircle className="w-12 h-12 text-[#3a3a3a]" />
                     </div>
-                    <p className="text-[#f5f5f0]/30 text-sm mb-2 tracking-wider">开始与{currentSkill.name}的重逢对话</p>
-                    <p className="text-[#f5f5f0]/15 text-xs">说出你想说的话，让思念有处安放</p>
+                    <p className="text-[#f5f5f0]/30 text-sm mb-2 tracking-wider">{t('detail.startChat', { name: currentSkill.name })}</p>
+                    <p className="text-[#f5f5f0]/15 text-xs">{t('detail.chatTip')}</p>
                   </div>
                 ) : (
                   chatHistory.map((msg, index) => (
@@ -262,7 +273,7 @@ export default function SkillDetailPage() {
                         </div>
                         {msg.role === 'user' && (
                           <div className="flex items-center gap-3 mt-3 justify-end">
-                            <span className="text-[#f5f5f0]/25 text-xs tracking-wider">你</span>
+                            <span className="text-[#f5f5f0]/25 text-xs tracking-wider">{t('detail.you')}</span>
                             <div className="w-8 h-8 rounded-full bg-[#2a2a2a]/50 border border-[#3a3a3a]/50 flex items-center justify-center">
                               <User className="w-4 h-4 text-[#f5f5f0]/30" />
                             </div>
@@ -299,7 +310,7 @@ export default function SkillDetailPage() {
                     <input
                       type="text"
                       className="w-full bg-[#1a1a1a]/30 border border-[#2a2a2a]/50 rounded-xl px-6 py-4 text-[#f5f5f0] placeholder-[#f5f5f0]/15 focus:outline-none focus:border-[#c9a962]/50 focus:ring-1 focus:ring-[#c9a962]/20 transition-all duration-500"
-                      placeholder={`对${currentSkill.name}说点什么...`}
+                      placeholder={t('detail.chatPlaceholder', { name: currentSkill.name })}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}

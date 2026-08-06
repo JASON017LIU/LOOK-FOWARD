@@ -1,0 +1,11 @@
+[build]
+  builder = "nixpacks"
+  buildCommand = "npm run build"
+
+[deploy]
+  startCommand = "npm start"
+  healthcheckPath = "/api/skills"
+  restartPolicyMaxRetries = 3
+
+[service]
+  port = 3001
