@@ -32,8 +32,29 @@ const port = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 
-const dbPath = path.join(__dirname, '../../database/skills.json');
-const distPath = path.join(__dirname, '../../dist');
+// In serverless (Netlify/Vercel), use /tmp for writable DB; bundle DB is read-only
+const isServerless = !!process.env.NETLIFY || !!process.env.VERCEL;
+
+// Allow configurable DB path via env var, with sensible defaults
+const dbPath = process.env.SKILLS_DB_PATH
+  || (isServerless
+    ? path.join('/tmp', 'skills.json')
+    : path.join(__dirname, '../../database/skills.json'));
+const bundledDbPath = path.join(__dirname, '../../database/skills.json');
+const distPath = isServerless
+  ? path.join(__dirname, '../../dist')
+  : path.join(__dirname, '../../dist');
+
+// On cold start in serverless, copy the bundled DB to /tmp
+if (isServerless && !fs.existsSync(dbPath) && fs.existsSync(bundledDbPath)) {
+  try {
+    const dir = path.dirname(dbPath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(bundledDbPath, dbPath);
+  } catch (e) {
+    console.error('Failed to copy DB to writable location:', e);
+  }
+}
 
 if (fs.existsSync(distPath)) {
   // Serve all static files from dist/ (JS, CSS, images, etc.)
@@ -473,8 +494,11 @@ if (fs.existsSync(distPath)) {
   });
 }
 
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
-});
+// Only start listening in standalone mode (not serverless)
+if (!process.env.NETLIFY && !process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Server running on http://localhost:${port}`);
+  });
+}
 
 export default app;

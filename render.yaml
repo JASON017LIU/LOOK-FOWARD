@@ -1,11 +1,13 @@
 services:
   - type: web
-    name: reunion-distiller
+    name: reunion
     env: node
     buildCommand: npm install && npm run build
-    startCommand: npm run server
+    startCommand: npm start
     plan: free
+    healthCheckPath: /api/skills
     envVars:
       - key: NODE_ENV
         value: production
-    healthCheckPath: /
+      - key: PORT
+        value: "3001"
