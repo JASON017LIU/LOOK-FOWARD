@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import SplashPage from '@/pages/SplashPage';
 import Home from '@/pages/Home';
 import CreatePage from '@/pages/CreatePage';
